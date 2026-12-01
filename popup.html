@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --bg: #0b0b10;
+    --card: #15151c;
+    --border: #24242e;
+    --text: #f5f5f7;
+    --muted: #7d7d8a;
+    --accent: #00aff0;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 340px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px 16px 16px;
+    font-size: 13px;
+    overflow: hidden;
+  }
+
+  /* ===== header ===== */
+  .header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+    opacity: 0; transform: translateY(-6px);
+    animation: fadeDown 0.4s ease forwards;
+  }
+  @keyframes fadeDown {
+    to { opacity: 1; transform: none; }
+  }
+  .header-title {
+    font-size: 15px; font-weight: 700; letter-spacing: -0.3px;
+    flex: 1;
+  }
+  .logo {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), #0077b6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; color: #fff;
+    box-shadow: 0 4px 16px rgba(0, 175, 240, 0.35);
+  }
+
+  /* ===== status card ===== */
+  .status-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    opacity: 0; transform: translateY(8px);
+    animation: fadeUp 0.5s 0.05s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: none; }
+  }
+  .status-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(239,68,68,0.08), transparent 60%);
+    transition: opacity 0.5s;
+    opacity: 1;
+  }
+  .status-card.on::before {
+    background: radial-gradient(circle at 20% 50%, rgba(34,197,94,0.12), transparent 60%);
+  }
+
+  /* indicator */
+  .indicator {
+    position: relative;
+    width: 44px; height: 44px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2;
+  }
+  .indicator-core {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red), 0 0 24px rgba(239,68,68,0.5);
+    transition: background 0.4s, box-shadow 0.4s;
+    position: relative;
+    z-index: 2;
+  }
+  .indicator-ring {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--red);
+    opacity: 0;
+  }
+  .indicator-ring.r1 { animation: ripple 2s ease-out infinite; }
+  .indicator-ring.r2 { animation: ripple 2s 0.8s ease-out infinite; }
+  @keyframes ripple {
+    0% { transform: scale(0.5); opacity: 0.7; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+
+  /* on state */
+  .status-card.on .indicator-core {
+    background: var(--green);
+    box-shadow: 0 0 14px var(--green), 0 0 28px rgba(34,197,94,0.6);
+  }
+  .status-card.on .indicator-ring {
+    border-color: var(--green);
+  }
+
+  /* off state — медленная пульсация тревоги */
+  .status-card:not(.on) .indicator-core {
+    animation: alarmPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes alarmPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.88); }
+  }
+
+  .status-text { z-index: 2; }
+  .status-label {
+    font-size: 15px; font-weight: 700; letter-spacing: -0.2px;
+    transition: color 0.4s;
+  }
+  .status-card.on .status-label { color: var(--green); }
+  .status-card:not(.on) .status-label { color: var(--red); }
+  .status-sub {
+    font-size: 11px; color: var(--muted); margin-top: 3px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .status-sub .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--red);
+    transition: background 0.4s;
+  }
+  .status-card.on .status-sub .dot { background: var(--green); }
+
+  /* ===== fields ===== */
+  .field {
+    margin-bottom: 12px;
+    opacity: 0; transform: translateY(6px);
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .field:nth-of-type(1) { animation-delay: 0.15s; }
+  .field:nth-of-type(2) { animation-delay: 0.22s; }
+
+  .field label {
+    display: block;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%; padding: 10px 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text); font-size: 13px; font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .field input::placeholder { color: #4a4a55; }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,175,240,0.12);
+    background: #1a1a22;
+  }
+
+  /* ===== save button ===== */
+  .save-btn {
+    width: 100%; padding: 11px;
+    background: linear-gradient(135deg, var(--accent), #0077b6);
+    border: none; border-radius: 9px;
+    color: #fff; font-weight: 700; font-size: 13px;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+    margin-top: 4px;
+    opacity: 0;
+    animation: fadeUp 0.4s 0.3s ease forwards;
+    transition: transform 0.15s, filter 0.2s;
+  }
+  .save-btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+  }
+  .save-btn:hover::after { transform: translateX(100%); }
+  .save-btn:hover { filter: brightness(1.1); }
+  .save-btn:active { transform: scale(0.98); }
+  .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ===== toast ===== */
+  .toast {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: center;
+    opacity: 0; transform: translateY(-4px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    min-height: 32px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.ok { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .toast.err { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+
+  .hint {
+    font-size: 10px; color: var(--muted);
+    text-align: center; margin-top: 10px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeUp 0.4s 0.35s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">F</div>
+    <div class="header-title">FastPay Monitor</div>
+  </div>
+
+  <div class="status-card" id="statusCard">
+    <div class="indicator">
+      <div class="indicator-ring r1"></div>
+      <div class="indicator-ring r2"></div>
+      <div class="indicator-core"></div>
+    </div>
+    <div class="status-text">
+      <div class="status-label" id="statusLabel">Выключен</div>
+      <div class="status-sub"><span class="dot"></span><span id="statusSub">Мониторинг неактивен</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Telegram Bot Token</label>
+    <input type="password" id="botToken" placeholder="123456:ABC..." autocomplete="off" spellcheck="false">
+  </div>
+
+  <div class="field">
+    <label>Telegram Chat ID</label>
+    <input type="text" id="chatId" placeholder="-1001234567890" autocomplete="off" spellcheck="false">
+  </div>
+
+  <button class="save-btn" id="saveBtn">Сохранить</button>
+  <div class="toast" id="toast"></div>
+
+  <div class="hint">Статус обновляется автоматически. Включить/выключить мониторинг можно в боте.</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
